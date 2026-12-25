@@ -1,0 +1,11 @@
+{
+  "versao": "1.0.0",
+  "html": "interface_oficios.html",
+  "servidor": "servidor_oficios.pyw",
+  "arquivos": [
+    "interface_oficios.html",
+    "index.html",
+    "servidor_oficios.pyw"
+  ],
+  "notas": "Livro Digital de Oficios - Numeracao sequencial automatica e controle de expedicao em SQLite."
+}
