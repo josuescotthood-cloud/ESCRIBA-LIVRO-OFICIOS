@@ -1,5 +1,5 @@
 {
-  "versao": "1.0.8",
+  "versao": "1.0.9",
   "html": "interface_oficios.html",
   "arquivos": [
     "index.html",
@@ -8,5 +8,5 @@
     "versao.json",
     "icon-192.png"
   ],
-  "notas": "Padronizacao visual: logo ESCRIBA no cabecalho e brasao PCRS exclusivo para impressao."
+  "notas": "v1.0.9: Exibicao de versao, autoria, contato e direitos autorais no cabecalho e rodape; logo ESCRIBA na tela e Brasao PCRS na impressao."
 }
