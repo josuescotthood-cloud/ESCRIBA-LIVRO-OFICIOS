@@ -76,13 +76,13 @@ tr:nth-child(even) { background: #f8fafc; }
     </div>
     <div>
       <label>Remetente (Policial / Cartório):</label>
-      <input type="text" id="remetente" placeholder="Ex: Insp. Silva / Cartório Central">
+      <input type="text" id="remetente" list="dl-hub-remetentes" placeholder="Ex: Insp. Silva / Cartório Central"><datalist id="dl-hub-remetentes"></datalist>
     </div>
   </div>
   <div class="grid">
     <div>
       <label>Destinatário do Ofício:</label>
-      <input type="text" id="destinatario" placeholder="Ex: Ao Ilmo. Sr. Diretor do Hospital / Gerente Banco">
+      <input type="text" id="destinatario" list="dl-hub-destinatarios" placeholder="Ex: Ao Ilmo. Sr. Diretor do Hospital / Gerente Banco"><datalist id="dl-hub-destinatarios"></datalist>
     </div>
     <div>
       <label>Assunto:</label>
@@ -364,6 +364,46 @@ function exportarCSV() {
   link.download = "Livro_Oficios_DPSJN_" + hoje + ".csv";
   link.click();
 }
+
+(function(){
+  function obterHubPortOf() {
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      const p = Number(qs.get('hub_port') || localStorage.getItem('escriba_hub_port') || 8080);
+      if (qs.get('hub_port')) localStorage.setItem('escriba_hub_port', String(p));
+      return p || 8080;
+    } catch (e) { return 8080; }
+  }
+  async function carregarSugestoesHubOficios() {
+    const host = window.location.hostname || '127.0.0.1';
+    try {
+      const res = await fetch(`http://${host}:${obterHubPortOf()}/api/hub/perfil`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const j = await res.json();
+      if (!j || !j.ok || !j.perfil) return;
+      const pf = j.perfil;
+      const dlRem = document.getElementById('dl-hub-remetentes');
+      const dlDest = document.getElementById('dl-hub-destinatarios');
+      if (dlRem && Array.isArray(pf.policiais)) {
+        dlRem.innerHTML = pf.policiais.map(p => {
+          const val = `${p.nome}${p.det1 ? ' (' + p.det1 + ')' : ''}`;
+          return `<option value="${val.replace(/"/g, '&quot;')}">`;
+        }).join('');
+      }
+      if (dlDest) {
+        const opts = [];
+        (pf.varas || []).forEach(v => {
+          if (v && v.nome) opts.push(`<option value="${String(v.nome).replace(/"/g, '&quot;')}">`);
+        });
+        (pf.policiais || []).filter(p => /delegad/i.test(p.det1 || '')).forEach(p => {
+          opts.push(`<option value="Delegado(a) de Polícia ${String(p.nome).replace(/"/g, '&quot;')}">`);
+        });
+        dlDest.innerHTML = opts.join('');
+      }
+    } catch (e) {}
+  }
+  window.addEventListener('DOMContentLoaded', carregarSugestoesHubOficios);
+})();
 </script>
 </body>
 </html>

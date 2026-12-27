@@ -1,11 +1,11 @@
 {
-  "versao": "1.0.2",
+  "versao": "1.0.3",
   "html": "interface_oficios.html",
-  "servidor": "servidor_oficios.pyw",
   "arquivos": [
-    "interface_oficios.html",
     "index.html",
-    "servidor_oficios.pyw"
+    "interface_oficios.html",
+    "servidor_oficios.pyw",
+    "versao.json"
   ],
-  "notas": "Livro Digital de Oficios - CORS local, retorno de id no /api/novo e atualizacao de remetente/dados por numero+ano no /api/editar."
+  "notas": "Autocompletar de Remetentes (Policiais) e Destinatarios (Varas/Delegados) sincronizado com o Perfil Unico do ESCRIBA HUB."
 }
