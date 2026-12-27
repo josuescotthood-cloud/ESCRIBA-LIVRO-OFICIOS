@@ -426,6 +426,13 @@ function exportarCSV() {
       const j = await res.json();
       if (!j || !j.ok || !j.perfil) return;
       const pf = j.perfil;
+      if (pf.unidade && pf.unidade.delegacia) {
+        const txtUn = [pf.unidade.delegacia, pf.unidade.regiao].filter(Boolean).join(' - ');
+        const pTop = document.querySelector('.topo-preto-txt p');
+        if (pTop) pTop.textContent = txtUn;
+        const pPr = document.querySelector('.cabecalho-print-txt p');
+        if (pPr) pPr.innerHTML = `${txtUn}<br><strong>LIVRO VIRTUAL DE CONTROLE DE OFÍCIOS EXPEDIDOS</strong>`;
+      }
       const dlRem = document.getElementById('dl-hub-remetentes');
       const dlDest = document.getElementById('dl-hub-destinatarios');
       if (dlRem && Array.isArray(pf.policiais)) {
