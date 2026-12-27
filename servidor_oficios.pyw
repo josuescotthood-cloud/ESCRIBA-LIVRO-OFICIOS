@@ -59,7 +59,7 @@ DB_FILE = _resolver_db_file("livro_oficios_dpsjn.db")
 
 
 def init_db():
-    conn = sqlite3.connect(DB_FILE)
+    conn = sqlite3.connect(DB_FILE, timeout=15.0)
     c = conn.cursor()
     c.execute("""CREATE TABLE IF NOT EXISTS oficios (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -92,11 +92,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        if self.path == "/" or self.path.startswith("/?"):
+        rota = self.path.split("?", 1)[0]
+        if rota == "/" or rota == "":
             self.path = "/interface_oficios.html"
             return super().do_GET()
         elif self.path.startswith("/api/dados"):
-            conn = sqlite3.connect(DB_FILE)
+            conn = sqlite3.connect(DB_FILE, timeout=15.0)
             conn.row_factory = sqlite3.Row
             c = conn.cursor()
             c.execute("SELECT * FROM oficios ORDER BY ano DESC, numero DESC")
@@ -110,12 +111,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return super().do_GET()
 
     def do_POST(self):
+        rota = self.path.split("?", 1)[0]
         length = int(self.headers.get("Content-Length", 0))
         body = json.loads(self.rfile.read(length).decode("utf-8"))
 
-        if self.path == "/api/novo":
+        if rota == "/api/novo":
             ano_atual = datetime.now().year
-            conn = sqlite3.connect(DB_FILE)
+            conn = sqlite3.connect(DB_FILE, timeout=15.0)
             c = conn.cursor()
             c.execute("SELECT MAX(numero) FROM oficios WHERE ano = ?", (ano_atual,))
             ultimo = c.fetchone()[0]
@@ -140,8 +142,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             conn.close()
             self.responder_json({"status": "ok", "id": novo_id, "numero": proximo_num, "ano": ano_atual})
 
-        elif self.path == "/api/editar":
-            conn = sqlite3.connect(DB_FILE)
+        elif rota == "/api/editar":
+            conn = sqlite3.connect(DB_FILE, timeout=15.0)
             c = conn.cursor()
             if body.get("id"):
                 c.execute(
@@ -178,16 +180,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             conn.close()
             self.responder_json({"status": "ok"})
 
-        elif self.path == "/api/excluir":
-            conn = sqlite3.connect(DB_FILE)
+        elif rota == "/api/excluir":
+            conn = sqlite3.connect(DB_FILE, timeout=15.0)
             c = conn.cursor()
             c.execute("DELETE FROM oficios WHERE id=?", (body["id"],))
             conn.commit()
             conn.close()
             self.responder_json({"status": "ok"})
 
-        elif self.path == "/api/logo":
-            conn = sqlite3.connect(DB_FILE)
+        elif rota == "/api/logo":
+            conn = sqlite3.connect(DB_FILE, timeout=15.0)
             c = conn.cursor()
             c.execute(
                 "INSERT OR REPLACE INTO config (chave, valor) VALUES ('logo', ?)",

@@ -1,5 +1,5 @@
 {
-  "versao": "1.0.6",
+  "versao": "1.0.7",
   "html": "interface_oficios.html",
   "arquivos": [
     "index.html",
@@ -8,5 +8,5 @@
     "versao.json",
     "icon-192.png"
   ],
-  "notas": "Sincronizacao automatica do cabecalho da unidade e sugestoes de policiais com o perfil unico do ESCRIBA HUB."
+  "notas": "Normalizacao de rotas HTTP com query string e SQLite timeout=15s para concorrencia na rede LAN."
 }
