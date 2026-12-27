@@ -1,5 +1,5 @@
 {
-  "versao": "1.0.7",
+  "versao": "1.0.8",
   "html": "interface_oficios.html",
   "arquivos": [
     "index.html",
@@ -8,5 +8,5 @@
     "versao.json",
     "icon-192.png"
   ],
-  "notas": "Normalizacao de rotas HTTP com query string e SQLite timeout=15s para concorrencia na rede LAN."
+  "notas": "Padronizacao visual: logo ESCRIBA no cabecalho e brasao PCRS exclusivo para impressao."
 }
