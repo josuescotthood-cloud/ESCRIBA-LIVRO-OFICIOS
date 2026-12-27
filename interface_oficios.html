@@ -61,6 +61,7 @@ tr:nth-child(even) { background: #f8fafc; }
       <h2>Livro Virtual de Ofícios - Polícia Civil RS</h2>
       <p>Delegacia de Polícia de São José do Norte - 7ª DPRI</p>
     </div>
+    <button type="button" id="hub-status-pill" onclick="window.__atualizarStatusHubOficios && window.__atualizarStatusHubOficios()" title="Status da conexão com o ESCRIBA HUB (clique para ressincronizar)" style="margin-left:auto; background:#1e293b; color:#cbd5e1; border:1px solid #475569; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:700; cursor:pointer;">⚪ HUB...</button>
   </div>
 
 <div class="painel no-print">
@@ -374,10 +375,53 @@ function exportarCSV() {
       return p || 8080;
     } catch (e) { return 8080; }
   }
+  async function descobrirHubOf(host) {
+    const portPref = obterHubPortOf();
+    const candidatas = Array.from(new Set([portPref, 8080, 8081, 8082, 8083, 8084, 8085, 8086, 8087, 8088, 8089, 8090, 8091, 8092, 8093, 8094, 8095].filter(n => n > 0)));
+    const testar = (ph) => new Promise((resolve, reject) => {
+      const ctrl = new AbortController();
+      const tmr = setTimeout(() => ctrl.abort(), 1200);
+      fetch(`http://${host}:${ph}/api/hub/apps-portas`, { signal: ctrl.signal, cache: 'no-store' })
+        .then(r => r.ok ? r.json() : Promise.reject())
+        .then(d => {
+          clearTimeout(tmr);
+          if (d && d.ok && d.apps) resolve(Number(d.porta_hub) || ph);
+          else reject();
+        })
+        .catch(() => { clearTimeout(tmr); reject(); });
+    });
+    try {
+      const porta = await Promise.any(candidatas.map(testar));
+      if (porta) {
+        try { localStorage.setItem('escriba_hub_port', String(porta)); } catch (e) {}
+        return porta;
+      }
+    } catch (e) {}
+    return portPref;
+  }
+  function atualizarPillHubOf(online, porta) {
+    const el = document.getElementById('hub-status-pill');
+    if (!el) return;
+    if (online) {
+      el.textContent = `🟢 HUB :${porta}`;
+      el.style.background = '#dcfce7';
+      el.style.color = '#166534';
+      el.style.borderColor = '#86efac';
+      el.title = `Conectado ao ESCRIBA HUB na porta :${porta} (Autocompletar de policiais e varas ativo). Clique para ressincronizar.`;
+    } else {
+      el.textContent = '⚪ HUB offline';
+      el.style.background = '#1e293b';
+      el.style.color = '#cbd5e1';
+      el.style.borderColor = '#475569';
+      el.title = 'ESCRIBA HUB não detectado nas portas 8080–8095. Clique para tentar novamente.';
+    }
+  }
   async function carregarSugestoesHubOficios() {
     const host = window.location.hostname || '127.0.0.1';
     try {
-      const res = await fetch(`http://${host}:${obterHubPortOf()}/api/hub/perfil`, { cache: 'no-store' });
+      const hubPort = await descobrirHubOf(host);
+      const res = await fetch(`http://${host}:${hubPort}/api/hub/perfil`, { cache: 'no-store' });
+      if (res.ok) atualizarPillHubOf(true, hubPort); else atualizarPillHubOf(false, null);
       if (!res.ok) return;
       const j = await res.json();
       if (!j || !j.ok || !j.perfil) return;
@@ -400,8 +444,9 @@ function exportarCSV() {
         });
         dlDest.innerHTML = opts.join('');
       }
-    } catch (e) {}
+    } catch (e) { atualizarPillHubOf(false, null); }
   }
+  window.__atualizarStatusHubOficios = carregarSugestoesHubOficios;
   window.addEventListener('DOMContentLoaded', carregarSugestoesHubOficios);
 })();
 </script>

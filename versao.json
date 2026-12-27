@@ -1,11 +1,12 @@
 {
-  "versao": "1.0.3",
+  "versao": "1.0.5",
   "html": "interface_oficios.html",
   "arquivos": [
     "index.html",
     "interface_oficios.html",
     "servidor_oficios.pyw",
-    "versao.json"
+    "versao.json",
+    "icon-192.png"
   ],
-  "notas": "Autocompletar de Remetentes (Policiais) e Destinatarios (Varas/Delegados) sincronizado com o Perfil Unico do ESCRIBA HUB."
+  "notas": "Indicador visual discreto de conexao e porta ativa do ESCRIBA HUB no topo."
 }
