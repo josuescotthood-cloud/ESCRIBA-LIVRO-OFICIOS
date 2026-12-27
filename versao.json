@@ -1,5 +1,5 @@
 {
-  "versao": "1.0.1",
+  "versao": "1.0.2",
   "html": "interface_oficios.html",
   "servidor": "servidor_oficios.pyw",
   "arquivos": [
@@ -7,5 +7,5 @@
     "index.html",
     "servidor_oficios.pyw"
   ],
-  "notas": "Livro Digital de Oficios v1.0.1 - Suporte CORS para integracao automatica com o Formatador de Documentos ESCRIBA."
+  "notas": "Livro Digital de Oficios - CORS local, retorno de id no /api/novo e atualizacao de remetente/dados por numero+ano no /api/editar."
 }

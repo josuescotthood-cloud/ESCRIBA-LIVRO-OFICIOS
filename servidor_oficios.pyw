@@ -135,27 +135,45 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     body["num_proc"],
                 ),
             )
+            novo_id = c.lastrowid
             conn.commit()
             conn.close()
-            self.responder_json({"status": "ok", "numero": proximo_num, "ano": ano_atual})
+            self.responder_json({"status": "ok", "id": novo_id, "numero": proximo_num, "ano": ano_atual})
 
         elif self.path == "/api/editar":
             conn = sqlite3.connect(DB_FILE)
             c = conn.cursor()
-            c.execute(
-                """UPDATE oficios SET
-                data_oficio=?, destinatario=?, remetente=?, assunto=?, tipo_proc=?, num_proc=?
-                WHERE id=?""",
-                (
-                    body["data_oficio"],
-                    body["destinatario"],
-                    body["remetente"],
-                    body["assunto"],
-                    body["tipo_proc"],
-                    body["num_proc"],
-                    body["id"],
-                ),
-            )
+            if body.get("id"):
+                c.execute(
+                    """UPDATE oficios SET
+                    data_oficio=?, destinatario=?, remetente=?, assunto=?, tipo_proc=?, num_proc=?
+                    WHERE id=?""",
+                    (
+                        body["data_oficio"],
+                        body["destinatario"],
+                        body["remetente"],
+                        body["assunto"],
+                        body["tipo_proc"],
+                        body["num_proc"],
+                        body["id"],
+                    ),
+                )
+            elif body.get("numero") and body.get("ano"):
+                c.execute(
+                    """UPDATE oficios SET
+                    data_oficio=?, destinatario=?, remetente=?, assunto=?, tipo_proc=?, num_proc=?
+                    WHERE numero=? AND ano=?""",
+                    (
+                        body["data_oficio"],
+                        body["destinatario"],
+                        body["remetente"],
+                        body["assunto"],
+                        body["tipo_proc"],
+                        body["num_proc"],
+                        int(body["numero"]),
+                        int(body["ano"]),
+                    ),
+                )
             conn.commit()
             conn.close()
             self.responder_json({"status": "ok"})
