@@ -1,12 +1,13 @@
 {
-  "versao": "1.0.9",
+  "versao": "1.0.10",
   "html": "interface_oficios.html",
+  "servidor": "servidor_oficios.pyw",
   "arquivos": [
-    "index.html",
     "interface_oficios.html",
+    "index.html",
     "servidor_oficios.pyw",
     "versao.json",
     "icon-192.png"
   ],
-  "notas": "v1.0.9: Exibicao de versao, autoria, contato e direitos autorais no cabecalho e rodape; logo ESCRIBA na tela e Brasao PCRS na impressao."
+  "notas": "Botao Importar Banco (.db) direto na tela com validacao SQLite e backup preventivo."
 }

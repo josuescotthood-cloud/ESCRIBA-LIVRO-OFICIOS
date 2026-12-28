@@ -60,7 +60,7 @@ tr:nth-child(even) { background: #f8fafc; }
     <div class="topo-preto-txt">
       <h2>Livro Virtual de Ofícios - Polícia Civil RS</h2>
       <p>Delegacia de Polícia de São José do Norte - 7ª DPRI</p>
-      <span style="display:block; margin-top:3px; font-size:10.5px; color:#94a3b8;">ESCRIBA — Livro Digital de Ofícios v1.0.9 • Desenvolvido por Escrivão Josué Scott Hood Fernandes (PCRS)</span>
+      <span style="display:block; margin-top:3px; font-size:10.5px; color:#94a3b8;">ESCRIBA — Livro Digital de Ofícios v1.0.10 • Desenvolvido por Escrivão Josué Scott Hood Fernandes (PCRS)</span>
     </div>
     <button type="button" id="hub-status-pill" onclick="window.__atualizarStatusHubOficios && window.__atualizarStatusHubOficios()" title="Status da conexão com o ESCRIBA HUB (clique para ressincronizar)" style="margin-left:auto; background:#1e293b; color:#cbd5e1; border:1px solid #475569; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:700; cursor:pointer;">⚪ HUB...</button>
   </div>
@@ -114,6 +114,8 @@ tr:nth-child(even) { background: #f8fafc; }
     <input type="text" id="filtro" placeholder="Pesquisar por nº (ex: 1002), data, destinatário, remetente, assunto ou procedimento..." onkeyup="filtrarTabela()">
     <button type="button" class="btn btn-print" id="btn-atualizar" style="background:#0284c7;" onclick="atualizarListaOficios()">Atualizar Lista</button>
     <button type="button" class="btn btn-print" style="background:#107c41;" onclick="exportarCSV()">Exportar Excel (.CSV)</button>
+    <button type="button" class="btn btn-print" style="background:#475569;" onclick="document.getElementById('inp-import-db-livro').click()" title="Importar arquivo livro_oficios_dpsjn.db de outro PC ou backup diretamente para a pasta ativa">📥 Importar Banco (.db)</button>
+    <input type="file" id="inp-import-db-livro" accept=".db,.sqlite,.sqlite3" style="display:none;" onchange="importarBancoDbLivro(event)">
     <button type="button" class="btn btn-print" onclick="window.print()">Imprimir / Salvar Lista em PDF</button>
   </div>
   <table>
@@ -330,6 +332,35 @@ function filtrarTabela() {
   renderizarTabela(filtrados);
 }
 
+
+function importarBancoDbLivro(ev) {
+  var f = ev && ev.target && ev.target.files && ev.target.files[0];
+  if (!f) return;
+  if (!confirm('Importar o banco "' + f.name + '" para o Livro Digital de Ofícios?\n\nUm backup automático do banco atual será criado antes da substituição.')) {
+    ev.target.value = '';
+    return;
+  }
+  var r = new FileReader();
+  r.onload = function(e) {
+    fetch('/api/importar_db', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ db_base64: e.target.result, nome: f.name })
+    }).then(function(resp){ return resp.json(); }).then(function(res) {
+      if (res && res.status === 'ok') {
+        alert('Banco de dados importado e posicionado com sucesso! Os ofícios serão recarregados.');
+        carregarDados();
+      } else {
+        alert('Não foi possível importar o banco: ' + ((res && res.mensagem) || 'erro desconhecido'));
+      }
+    }).catch(function(err) {
+      alert('Erro ao enviar banco para o servidor Python: ' + err.message);
+    });
+  };
+  r.readAsDataURL(f);
+  ev.target.value = '';
+}
+
 function exportarCSV() {
   const termo = document.getElementById('filtro').value.toLowerCase();
   const lista = todosOficios.filter(o =>
@@ -460,7 +491,7 @@ function exportarCSV() {
 })();
 </script>
 <footer class="no-print" style="max-width:1000px; margin:16px auto 6px auto; text-align:center; font-size:11px; color:#475569; border-top:1px solid #cbd5e1; padding:10px 8px; line-height:1.5;">
-  <strong>ESCRIBA — Livro Digital de Ofícios v1.0.9</strong> • Desenvolvido por <strong>Escrivão Josué Scott Hood Fernandes</strong> (Polícia Civil RS) • WhatsApp: <strong>(53) 99927-9492</strong><br>
+  <strong>ESCRIBA — Livro Digital de Ofícios v1.0.10</strong> • Desenvolvido por <strong>Escrivão Josué Scott Hood Fernandes</strong> (Polícia Civil RS) • WhatsApp: <strong>(53) 99927-9492</strong><br>
   <span>© 2026 Todos os direitos reservados (Lei nº 9.609/1998 e Lei nº 9.610/1998).</span>
 </footer>
 </body>

@@ -3,6 +3,8 @@ import socketserver
 import sqlite3
 import json
 import os
+import base64
+import shutil
 import sys
 from datetime import datetime
 
@@ -179,6 +181,39 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             conn.commit()
             conn.close()
             self.responder_json({"status": "ok"})
+
+        elif rota == "/api/importar_db":
+            try:
+                b64 = body.get("db_base64", "")
+                if "," in b64:
+                    b64 = b64.split(",", 1)[1]
+                raw = base64.b64decode(b64)
+                if not raw.startswith(b"SQLite format 3\x00"):
+                    self.responder_json({"status": "erro", "mensagem": "O arquivo selecionado não é um banco SQLite (.db) válido."})
+                    return
+                tmp_path = DB_FILE + f".tmp_{os.getpid()}"
+                with open(tmp_path, "wb") as f:
+                    f.write(raw)
+                chk_conn = sqlite3.connect(tmp_path, timeout=10.0)
+                chk_res = chk_conn.execute("PRAGMA quick_check").fetchone()
+                chk_conn.close()
+                if not chk_res or str(chk_res[0]).lower() != "ok":
+                    try: os.remove(tmp_path)
+                    except Exception: pass
+                    self.responder_json({"status": "erro", "mensagem": "Banco SQLite corrompido ou inválido."})
+                    return
+                if os.path.exists(DB_FILE):
+                    bak_path = DB_FILE + f".bak_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+                    try: shutil.copy2(DB_FILE, bak_path)
+                    except Exception: pass
+                shutil.copy2(tmp_path, DB_FILE)
+                try: os.remove(tmp_path)
+                except Exception: pass
+                init_db()
+                self.responder_json({"status": "ok", "destino": DB_FILE})
+            except Exception as e:
+                self.responder_json({"status": "erro", "mensagem": str(e)})
+            return
 
         elif rota == "/api/excluir":
             conn = sqlite3.connect(DB_FILE, timeout=15.0)
